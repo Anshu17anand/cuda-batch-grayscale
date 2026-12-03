@@ -1,0 +1,44 @@
+##############################################################################
+#  TEMPLATE - NO REAL EXECUTION HAS BEEN RECORDED YET
+#
+#  This file is a placeholder. On a machine with an NVIDIA GPU, run
+#
+#      ./run.sh --with-tests
+#
+#  which OVERWRITES this file with the real log (machine, GPU, CUDA toolkit,
+#  test results, per-image lines and the final summary). Commit the
+#  overwritten file as proof of execution. Delete this banner only by
+#  replacing the whole file with a genuine log - never edit numbers by hand.
+##############################################################################
+
+Expected structure of a genuine log (values below are NOT results):
+
+=============== EXECUTION LOG ===============
+Date (UTC):    <date>
+Host:          <hostname> / <kernel>
+Git commit:    <short hash>
+--- nvidia-smi ---
+<full nvidia-smi output: GPU model, driver, CUDA version>
+--- nvcc --version ---
+<nvcc release>
+--- Dataset ---
+TIFF files:    <count>
+================================================
+== make test ... ==                       <host + GPU unit tests, pass/fail>
+== CLI end-to-end tests ==                <pass/fail per case>
+== Running: build/convert_batch --input images --output output --verify ... ==
+Using GPU 0: <name> (compute capability <x.y>)
+Found <N> TIFF image(s) in images
+[  1/<N>] OK   <file>  <W>x<H>  <pixels> px  GPU <ms> (kernel <ms>)  verify: max diff <d>
+...
+================ Batch Grayscale Summary ================
+GPU name:                      <measured>
+Images discovered:             <measured>
+Images successfully processed: <measured>
+Images failed:                 <measured>
+Total pixels processed:        <measured>
+GPU processing time:           <measured>
+Total execution time:          <measured>
+...
+RESULT: SUCCESS | COMPLETED WITH FAILURES
+Program exit status: <0|2>

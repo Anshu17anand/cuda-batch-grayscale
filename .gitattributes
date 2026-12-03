@@ -1,0 +1,12 @@
+# Keep LF line endings so scripts and the Makefile work on the Linux CUDA lab
+# machines even when committed from Windows.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.cc text eol=lf
+*.cu text eol=lf
+*.h text eol=lf
+Makefile text eol=lf
+*.tif binary
+*.tiff binary
+*.png binary

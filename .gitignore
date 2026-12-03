@@ -1,0 +1,28 @@
+# Build products
+build/
+*.o
+*.d
+*.exe
+/convert_batch
+/convert_gray
+
+# Dataset and generated results (large; recreate with the scripts)
+images/*
+!images/README.md
+output/*
+!output/.gitkeep
+.cache/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# NOTE: execution_log.txt and screenshots/ are intentionally NOT ignored:
+# they are the proof of execution.
