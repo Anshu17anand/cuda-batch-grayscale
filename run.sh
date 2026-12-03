@@ -78,6 +78,9 @@ shopt -u nullglob
 if [[ ${#tiffs[@]} -eq 0 ]]; then
   echo "== No TIFF files in '$INPUT'; downloading the dataset =="
   bash scripts/download_dataset.sh "$INPUT" || exit 1
+  shopt -s nullglob
+  tiffs=("$INPUT"/*.tif "$INPUT"/*.tiff "$INPUT"/*.TIF "$INPUT"/*.TIFF)
+  shopt -u nullglob
 fi
 
 # --- Log header ------------------------------------------------------------
