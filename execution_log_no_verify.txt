@@ -1,0 +1,215 @@
+=============== EXECUTION LOG ===============
+Date (UTC):    2026-12-03 20:21:48
+Host:          442eb8b91db8 / Linux 6.6.159+ x86_64
+Git commit:    b6c7ba5
+Working tree:  2 modified/untracked file(s)
+
+--- nvidia-smi ---
+Thu Dec  3 20:21:49 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   43C    P0             29W /   70W |       0MiB /  15360MiB |      3%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+--- nvcc --version ---
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+
+--- Dataset ---
+Directory:     images
+TIFF files:    141
+Size on disk:  146M
+================================================
+
+== Running: build/convert_batch --input images --output output --threads 256 ==
+Using GPU 0: Tesla T4 (compute capability 7.5)
+Found 141 TIFF image(s) in images
+[  1/141] OK   aerials_2.1.01.tiff  512x512  262,144 px  GPU 0.642 ms (kernel 0.056 ms)
+[  2/141] OK   aerials_2.1.02.tiff  512x512  262,144 px  GPU 0.620 ms (kernel 0.014 ms)
+[  3/141] OK   aerials_2.1.03.tiff  512x512  262,144 px  GPU 0.398 ms (kernel 0.014 ms)
+[  4/141] OK   aerials_2.1.04.tiff  512x512  262,144 px  GPU 0.420 ms (kernel 0.014 ms)
+[  5/141] OK   aerials_2.1.05.tiff  512x512  262,144 px  GPU 0.376 ms (kernel 0.013 ms)
+[  6/141] OK   aerials_2.1.06.tiff  512x512  262,144 px  GPU 1.138 ms (kernel 0.015 ms)
+[  7/141] OK   aerials_2.1.07.tiff  512x512  262,144 px  GPU 0.419 ms (kernel 0.016 ms)
+[  8/141] OK   aerials_2.1.08.tiff  512x512  262,144 px  GPU 0.419 ms (kernel 0.017 ms)
+[  9/141] OK   aerials_2.1.09.tiff  512x512  262,144 px  GPU 0.409 ms (kernel 0.016 ms)
+[ 10/141] OK   aerials_2.1.10.tiff  512x512  262,144 px  GPU 0.444 ms (kernel 0.017 ms)
+[ 11/141] OK   aerials_2.1.11.tiff  512x512  262,144 px  GPU 0.385 ms (kernel 0.013 ms)
+[ 12/141] OK   aerials_2.1.12.tiff  512x512  262,144 px  GPU 0.394 ms (kernel 0.014 ms)
+[ 13/141] OK   aerials_2.2.01.tiff  1024x1024  1,048,576 px  GPU 1.290 ms (kernel 0.035 ms)
+[ 14/141] OK   aerials_2.2.02.tiff  1024x1024  1,048,576 px  GPU 1.190 ms (kernel 0.036 ms)
+[ 15/141] OK   aerials_2.2.03.tiff  1024x1024  1,048,576 px  GPU 1.215 ms (kernel 0.037 ms)
+[ 16/141] OK   aerials_2.2.04.tiff  1024x1024  1,048,576 px  GPU 1.221 ms (kernel 0.035 ms)
+[ 17/141] OK   aerials_2.2.05.tiff  1024x1024  1,048,576 px  GPU 1.194 ms (kernel 0.037 ms)
+[ 18/141] OK   aerials_2.2.06.tiff  1024x1024  1,048,576 px  GPU 1.196 ms (kernel 0.037 ms)
+[ 19/141] OK   aerials_2.2.07.tiff  1024x1024  1,048,576 px  GPU 1.226 ms (kernel 0.037 ms)
+[ 20/141] OK   aerials_2.2.08.tiff  1024x1024  1,048,576 px  GPU 1.222 ms (kernel 0.037 ms)
+[ 21/141] OK   aerials_2.2.09.tiff  1024x1024  1,048,576 px  GPU 1.180 ms (kernel 0.037 ms)
+[ 22/141] OK   aerials_2.2.10.tiff  1024x1024  1,048,576 px  GPU 1.221 ms (kernel 0.035 ms)
+[ 23/141] OK   aerials_2.2.11.tiff  1024x1024  1,048,576 px  GPU 1.220 ms (kernel 0.037 ms)
+[ 24/141] OK   aerials_2.2.12.tiff  1024x1024  1,048,576 px  GPU 1.157 ms (kernel 0.036 ms)
+[ 25/141] OK   aerials_2.2.13.tiff  1024x1024  1,048,576 px  GPU 1.211 ms (kernel 0.037 ms)
+[ 26/141] OK   aerials_2.2.14.tiff  1024x1024  1,048,576 px  GPU 1.242 ms (kernel 0.037 ms)
+[ 27/141] OK   aerials_2.2.15.tiff  1024x1024  1,048,576 px  GPU 1.198 ms (kernel 0.037 ms)
+[ 28/141] OK   aerials_2.2.16.tiff  1024x1024  1,048,576 px  GPU 1.216 ms (kernel 0.037 ms)
+[ 29/141] OK   aerials_2.2.17.tiff  1024x1024  1,048,576 px  GPU 1.217 ms (kernel 0.037 ms)
+[ 30/141] OK   aerials_2.2.18.tiff  1024x1024  1,048,576 px  GPU 1.194 ms (kernel 0.037 ms)
+[ 31/141] OK   aerials_2.2.19.tiff  1024x1024  1,048,576 px  GPU 1.208 ms (kernel 0.033 ms)
+[ 32/141] OK   aerials_2.2.20.tiff  1024x1024  1,048,576 px  GPU 1.219 ms (kernel 0.039 ms)
+[ 33/141] OK   aerials_2.2.21.tiff  1024x1024  1,048,576 px  GPU 1.233 ms (kernel 0.039 ms)
+[ 34/141] OK   aerials_2.2.22.tiff  1024x1024  1,048,576 px  GPU 1.209 ms (kernel 0.039 ms)
+[ 35/141] OK   aerials_2.2.23.tiff  1024x1024  1,048,576 px  GPU 1.241 ms (kernel 0.039 ms)
+[ 36/141] OK   aerials_2.2.24.tiff  1024x1024  1,048,576 px  GPU 1.192 ms (kernel 0.037 ms)
+[ 37/141] OK   aerials_3.2.25.tiff  1024x1024  1,048,576 px  GPU 1.224 ms (kernel 0.037 ms)
+[ 38/141] OK   aerials_wash-ir.tiff  2250x2250  5,062,500 px  GPU 9.585 ms (kernel 0.136 ms)
+[ 39/141] OK   misc_4.1.01.tiff  256x256  65,536 px  GPU 0.166 ms (kernel 0.018 ms)
+[ 40/141] OK   misc_4.1.02.tiff  256x256  65,536 px  GPU 0.133 ms (kernel 0.010 ms)
+[ 41/141] OK   misc_4.1.03.tiff  256x256  65,536 px  GPU 0.131 ms (kernel 0.015 ms)
+[ 42/141] OK   misc_4.1.04.tiff  256x256  65,536 px  GPU 0.132 ms (kernel 0.015 ms)
+[ 43/141] OK   misc_4.1.05.tiff  256x256  65,536 px  GPU 0.130 ms (kernel 0.015 ms)
+[ 44/141] OK   misc_4.1.06.tiff  256x256  65,536 px  GPU 0.131 ms (kernel 0.015 ms)
+[ 45/141] OK   misc_4.1.07.tiff  256x256  65,536 px  GPU 0.127 ms (kernel 0.014 ms)
+[ 46/141] OK   misc_4.1.08.tiff  256x256  65,536 px  GPU 0.126 ms (kernel 0.012 ms)
+[ 47/141] OK   misc_4.2.01.tiff  512x512  262,144 px  GPU 0.451 ms (kernel 0.013 ms)
+[ 48/141] OK   misc_4.2.03.tiff  512x512  262,144 px  GPU 0.397 ms (kernel 0.012 ms)
+[ 49/141] OK   misc_4.2.05.tiff  512x512  262,144 px  GPU 0.380 ms (kernel 0.012 ms)
+[ 50/141] OK   misc_4.2.06.tiff  512x512  262,144 px  GPU 0.389 ms (kernel 0.012 ms)
+[ 51/141] OK   misc_4.2.07.tiff  512x512  262,144 px  GPU 0.373 ms (kernel 0.013 ms)
+[ 52/141] OK   misc_5.1.09.tiff  256x256  65,536 px  GPU 0.127 ms (kernel 0.012 ms)
+[ 53/141] OK   misc_5.1.10.tiff  256x256  65,536 px  GPU 0.138 ms (kernel 0.013 ms)
+[ 54/141] OK   misc_5.1.11.tiff  256x256  65,536 px  GPU 0.126 ms (kernel 0.012 ms)
+[ 55/141] OK   misc_5.1.12.tiff  256x256  65,536 px  GPU 0.130 ms (kernel 0.014 ms)
+[ 56/141] OK   misc_5.1.13.tiff  256x256  65,536 px  GPU 0.130 ms (kernel 0.013 ms)
+[ 57/141] OK   misc_5.1.14.tiff  256x256  65,536 px  GPU 0.130 ms (kernel 0.012 ms)
+[ 58/141] OK   misc_5.2.08.tiff  512x512  262,144 px  GPU 0.375 ms (kernel 0.012 ms)
+[ 59/141] OK   misc_5.2.09.tiff  512x512  262,144 px  GPU 0.410 ms (kernel 0.014 ms)
+[ 60/141] OK   misc_5.2.10.tiff  512x512  262,144 px  GPU 0.370 ms (kernel 0.013 ms)
+[ 61/141] OK   misc_5.3.01.tiff  1024x1024  1,048,576 px  GPU 1.283 ms (kernel 0.032 ms)
+[ 62/141] OK   misc_5.3.02.tiff  1024x1024  1,048,576 px  GPU 1.214 ms (kernel 0.039 ms)
+[ 63/141] OK   misc_7.1.01.tiff  512x512  262,144 px  GPU 0.396 ms (kernel 0.017 ms)
+[ 64/141] OK   misc_7.1.02.tiff  512x512  262,144 px  GPU 0.379 ms (kernel 0.013 ms)
+[ 65/141] OK   misc_7.1.03.tiff  512x512  262,144 px  GPU 0.419 ms (kernel 0.014 ms)
+[ 66/141] OK   misc_7.1.04.tiff  512x512  262,144 px  GPU 0.379 ms (kernel 0.012 ms)
+[ 67/141] OK   misc_7.1.05.tiff  512x512  262,144 px  GPU 0.373 ms (kernel 0.012 ms)
+[ 68/141] OK   misc_7.1.06.tiff  512x512  262,144 px  GPU 0.392 ms (kernel 0.014 ms)
+[ 69/141] OK   misc_7.1.07.tiff  512x512  262,144 px  GPU 0.401 ms (kernel 0.017 ms)
+[ 70/141] OK   misc_7.1.08.tiff  512x512  262,144 px  GPU 0.392 ms (kernel 0.017 ms)
+[ 71/141] OK   misc_7.1.09.tiff  512x512  262,144 px  GPU 0.376 ms (kernel 0.014 ms)
+[ 72/141] OK   misc_7.1.10.tiff  512x512  262,144 px  GPU 0.397 ms (kernel 0.013 ms)
+[ 73/141] OK   misc_7.2.01.tiff  1024x1024  1,048,576 px  GPU 1.228 ms (kernel 0.033 ms)
+[ 74/141] OK   misc_boat.512.tiff  512x512  262,144 px  GPU 0.435 ms (kernel 0.017 ms)
+[ 75/141] OK   misc_gray21.512.tiff  512x512  262,144 px  GPU 0.371 ms (kernel 0.012 ms)
+[ 76/141] OK   misc_house.tiff  512x512  262,144 px  GPU 0.404 ms (kernel 0.015 ms)
+[ 77/141] OK   misc_ruler.512.tiff  512x512  262,144 px  GPU 0.399 ms (kernel 0.012 ms)
+[ 78/141] OK   textures_1.1.01.tiff  512x512  262,144 px  GPU 0.434 ms (kernel 0.015 ms)
+[ 79/141] OK   textures_1.1.02.tiff  512x512  262,144 px  GPU 0.381 ms (kernel 0.013 ms)
+[ 80/141] OK   textures_1.1.03.tiff  512x512  262,144 px  GPU 0.371 ms (kernel 0.012 ms)
+[ 81/141] OK   textures_1.1.04.tiff  512x512  262,144 px  GPU 0.368 ms (kernel 0.011 ms)
+[ 82/141] OK   textures_1.1.05.tiff  512x512  262,144 px  GPU 0.368 ms (kernel 0.012 ms)
+[ 83/141] OK   textures_1.1.06.tiff  512x512  262,144 px  GPU 0.373 ms (kernel 0.013 ms)
+[ 84/141] OK   textures_1.1.07.tiff  512x512  262,144 px  GPU 0.370 ms (kernel 0.012 ms)
+[ 85/141] OK   textures_1.1.08.tiff  512x512  262,144 px  GPU 0.378 ms (kernel 0.014 ms)
+[ 86/141] OK   textures_1.1.09.tiff  512x512  262,144 px  GPU 0.369 ms (kernel 0.011 ms)
+[ 87/141] OK   textures_1.1.10.tiff  512x512  262,144 px  GPU 0.381 ms (kernel 0.012 ms)
+[ 88/141] OK   textures_1.1.11.tiff  512x512  262,144 px  GPU 0.370 ms (kernel 0.013 ms)
+[ 89/141] OK   textures_1.1.12.tiff  512x512  262,144 px  GPU 0.370 ms (kernel 0.011 ms)
+[ 90/141] OK   textures_1.1.13.tiff  512x512  262,144 px  GPU 0.399 ms (kernel 0.013 ms)
+[ 91/141] OK   textures_1.2.01.tiff  512x512  262,144 px  GPU 0.401 ms (kernel 0.011 ms)
+[ 92/141] OK   textures_1.2.02.tiff  512x512  262,144 px  GPU 0.370 ms (kernel 0.013 ms)
+[ 93/141] OK   textures_1.2.03.tiff  512x512  262,144 px  GPU 0.382 ms (kernel 0.013 ms)
+[ 94/141] OK   textures_1.2.04.tiff  512x512  262,144 px  GPU 0.410 ms (kernel 0.016 ms)
+[ 95/141] OK   textures_1.2.05.tiff  512x512  262,144 px  GPU 0.408 ms (kernel 0.014 ms)
+[ 96/141] OK   textures_1.2.06.tiff  512x512  262,144 px  GPU 0.368 ms (kernel 0.013 ms)
+[ 97/141] OK   textures_1.2.07.tiff  512x512  262,144 px  GPU 0.379 ms (kernel 0.012 ms)
+[ 98/141] OK   textures_1.2.08.tiff  512x512  262,144 px  GPU 0.371 ms (kernel 0.013 ms)
+[ 99/141] OK   textures_1.2.09.tiff  512x512  262,144 px  GPU 0.402 ms (kernel 0.014 ms)
+[100/141] OK   textures_1.2.10.tiff  512x512  262,144 px  GPU 0.380 ms (kernel 0.014 ms)
+[101/141] OK   textures_1.2.11.tiff  512x512  262,144 px  GPU 0.387 ms (kernel 0.012 ms)
+[102/141] OK   textures_1.2.12.tiff  512x512  262,144 px  GPU 0.629 ms (kernel 0.014 ms)
+[103/141] OK   textures_1.2.13.tiff  512x512  262,144 px  GPU 0.374 ms (kernel 0.013 ms)
+[104/141] OK   textures_1.3.01.tiff  1024x1024  1,048,576 px  GPU 1.296 ms (kernel 0.039 ms)
+[105/141] OK   textures_1.3.02.tiff  1024x1024  1,048,576 px  GPU 1.154 ms (kernel 0.034 ms)
+[106/141] OK   textures_1.3.03.tiff  1024x1024  1,048,576 px  GPU 1.142 ms (kernel 0.033 ms)
+[107/141] OK   textures_1.3.04.tiff  1024x1024  1,048,576 px  GPU 1.163 ms (kernel 0.037 ms)
+[108/141] OK   textures_1.3.05.tiff  1024x1024  1,048,576 px  GPU 1.156 ms (kernel 0.035 ms)
+[109/141] OK   textures_1.3.06.tiff  1024x1024  1,048,576 px  GPU 1.249 ms (kernel 0.037 ms)
+[110/141] OK   textures_1.3.07.tiff  1024x1024  1,048,576 px  GPU 1.156 ms (kernel 0.034 ms)
+[111/141] OK   textures_1.3.08.tiff  1024x1024  1,048,576 px  GPU 1.274 ms (kernel 0.036 ms)
+[112/141] OK   textures_1.3.09.tiff  1024x1024  1,048,576 px  GPU 1.192 ms (kernel 0.036 ms)
+[113/141] OK   textures_1.3.10.tiff  1024x1024  1,048,576 px  GPU 1.189 ms (kernel 0.037 ms)
+[114/141] OK   textures_1.3.11.tiff  1024x1024  1,048,576 px  GPU 1.160 ms (kernel 0.035 ms)
+[115/141] OK   textures_1.3.12.tiff  1024x1024  1,048,576 px  GPU 1.160 ms (kernel 0.037 ms)
+[116/141] OK   textures_1.3.13.tiff  1024x1024  1,048,576 px  GPU 1.169 ms (kernel 0.035 ms)
+[117/141] OK   textures_1.4.01.tiff  1024x1024  1,048,576 px  GPU 1.166 ms (kernel 0.037 ms)
+[118/141] OK   textures_1.4.02.tiff  1024x1024  1,048,576 px  GPU 1.201 ms (kernel 0.035 ms)
+[119/141] OK   textures_1.4.03.tiff  1024x1024  1,048,576 px  GPU 1.158 ms (kernel 0.037 ms)
+[120/141] OK   textures_1.4.04.tiff  1024x1024  1,048,576 px  GPU 1.130 ms (kernel 0.034 ms)
+[121/141] OK   textures_1.4.05.tiff  1024x1024  1,048,576 px  GPU 1.244 ms (kernel 0.034 ms)
+[122/141] OK   textures_1.4.06.tiff  1024x1024  1,048,576 px  GPU 1.172 ms (kernel 0.035 ms)
+[123/141] OK   textures_1.4.07.tiff  1024x1024  1,048,576 px  GPU 1.198 ms (kernel 0.038 ms)
+[124/141] OK   textures_1.4.08.tiff  1024x1024  1,048,576 px  GPU 1.190 ms (kernel 0.037 ms)
+[125/141] OK   textures_1.4.09.tiff  1024x1024  1,048,576 px  GPU 1.331 ms (kernel 0.037 ms)
+[126/141] OK   textures_1.4.10.tiff  1024x1024  1,048,576 px  GPU 1.296 ms (kernel 0.037 ms)
+[127/141] OK   textures_1.4.11.tiff  1024x1024  1,048,576 px  GPU 1.316 ms (kernel 0.039 ms)
+[128/141] OK   textures_1.4.12.tiff  1024x1024  1,048,576 px  GPU 1.291 ms (kernel 0.039 ms)
+[129/141] OK   textures_1.5.01.tiff  512x512  262,144 px  GPU 0.415 ms (kernel 0.017 ms)
+[130/141] OK   textures_1.5.02.tiff  512x512  262,144 px  GPU 0.415 ms (kernel 0.018 ms)
+[131/141] OK   textures_1.5.03.tiff  512x512  262,144 px  GPU 0.417 ms (kernel 0.018 ms)
+[132/141] OK   textures_1.5.04.tiff  512x512  262,144 px  GPU 0.408 ms (kernel 0.015 ms)
+[133/141] OK   textures_1.5.05.tiff  512x512  262,144 px  GPU 0.456 ms (kernel 0.013 ms)
+[134/141] OK   textures_1.5.06.tiff  512x512  262,144 px  GPU 0.424 ms (kernel 0.018 ms)
+[135/141] OK   textures_1.5.07.tiff  512x512  262,144 px  GPU 0.418 ms (kernel 0.019 ms)
+[136/141] OK   textures_texmos1.p512.tiff  512x512  262,144 px  GPU 0.394 ms (kernel 0.014 ms)
+[137/141] OK   textures_texmos2.p512.tiff  512x512  262,144 px  GPU 0.854 ms (kernel 0.018 ms)
+[138/141] OK   textures_texmos2.s512.tiff  512x512  262,144 px  GPU 0.424 ms (kernel 0.014 ms)
+[139/141] OK   textures_texmos3.p512.tiff  512x512  262,144 px  GPU 0.454 ms (kernel 0.015 ms)
+[140/141] OK   textures_texmos3.s512.tiff  512x512  262,144 px  GPU 0.373 ms (kernel 0.014 ms)
+[141/141] OK   textures_texmos3b.p512.tiff  512x512  262,144 px  GPU 0.422 ms (kernel 0.014 ms)
+
+================ Batch Grayscale Summary ================
+GPU name:                      Tesla T4
+Compute capability:            7.5 (40 SMs, 14912 MiB)
+CUDA runtime / driver:         13.0 / 13.0
+Threads per block:             256
+Input directory:               images
+Output directory:              output
+Non-TIFF files skipped:        1
+Images discovered:             141
+Images successfully processed: 141
+Images failed:                 0
+Total pixels processed:        80,691,044
+Image size range (WxH):        256x256 to 2250x2250
+RGBA data sent to GPU:         307.81 MiB
+GPU processing time:           106.437 ms  (host-to-device + kernel + device-to-host)
+    host-to-device copy:       78.632 ms
+    grayscale kernel:          3.312 ms
+    device-to-host copy:       24.492 ms
+Host TIFF read time:           182.092 ms
+Host TIFF write time:          183.325 ms
+CUDA initialization time:      257.783 ms
+Total execution time:          744.192 ms  (wall clock, includes file I/O)
+Kernel throughput:             24.362 Gpixel/s (kernel only)
+End-to-end throughput:         189.47 images/s, 108.43 Mpixel/s
+=========================================================
+RESULT: SUCCESS
+
+Program exit status: 0
+Output files in output: 141

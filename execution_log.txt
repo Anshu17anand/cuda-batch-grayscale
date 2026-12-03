@@ -1,44 +1,306 @@
-##############################################################################
-#  TEMPLATE - NO REAL EXECUTION HAS BEEN RECORDED YET
-#
-#  This file is a placeholder. On a machine with an NVIDIA GPU, run
-#
-#      ./run.sh --with-tests
-#
-#  which OVERWRITES this file with the real log (machine, GPU, CUDA toolkit,
-#  test results, per-image lines and the final summary). Commit the
-#  overwritten file as proof of execution. Delete this banner only by
-#  replacing the whole file with a genuine log - never edit numbers by hand.
-##############################################################################
-
-Expected structure of a genuine log (values below are NOT results):
-
 =============== EXECUTION LOG ===============
-Date (UTC):    <date>
-Host:          <hostname> / <kernel>
-Git commit:    <short hash>
+Date (UTC):    2026-12-03 20:21:41
+Host:          442eb8b91db8 / Linux 6.6.159+ x86_64
+Git commit:    b6c7ba5
+Working tree:  1 modified/untracked file(s)
+
 --- nvidia-smi ---
-<full nvidia-smi output: GPU model, driver, CUDA version>
+Thu Dec  3 20:21:41 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   41C    P8             14W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
 --- nvcc --version ---
-<nvcc release>
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+
 --- Dataset ---
-TIFF files:    <count>
+Directory:     images
+TIFF files:    141
+Size on disk:  146M
 ================================================
-== make test ... ==                       <host + GPU unit tests, pass/fail>
-== CLI end-to-end tests ==                <pass/fail per case>
-== Running: build/convert_batch --input images --output output --verify ... ==
-Using GPU 0: <name> (compute capability <x.y>)
-Found <N> TIFF image(s) in images
-[  1/<N>] OK   <file>  <W>x<H>  <pixels> px  GPU <ms> (kernel <ms>)  verify: max diff <d>
-...
+
+== make test (host tests + GPU correctness tests) ==
+g++ -O2 -std=c++17 -Wall -Wextra -Iinclude -I/usr/include/x86_64-linux-gnu -I/usr/include/webp  -c tests/host_tests.cc -o build/host_tests.o
+g++ build/host_tests.o build/cli_options.o build/file_utils.o build/tiff_io.o build/cpu_reference.o -o build/host_tests -ltiff 
+./build/host_tests
+TestKnownValues
+TestCompareGray
+TestFormatWithCommas
+TestParseOptions
+TestTiffRoundTripAndLayout
+TestTiffErrors
+TestListTiffFiles
+TestFloatFormulaMatchesReferenceForAllColors
+  host float vs double: max diff 1, 3712 of 16777216 differ
+92 check(s), 0 failure(s)
+g++ -O2 -std=c++17 -Wall -Wextra -Iinclude -I/usr/include/x86_64-linux-gnu -I/usr/include/webp  -c tests/gpu_tests.cc -o build/gpu_tests.o
+nvcc -arch=native build/gpu_tests.o build/cpu_reference.o build/gpu_grayscaler.o -o build/gpu_tests
+./build/gpu_tests
+Running GPU tests on: Tesla T4 (compute capability 7.5)
+TestErrorHandling
+TestSizesAndBlockSizes
+  [sizes] n=4097 max diff 1, 1 differ, 0 out of tolerance
+  [sizes] n=262151 max diff 1, 43 differ, 0 out of tolerance
+  [sizes] n=4194317 max diff 1, 903 differ, 0 out of tolerance
+  [sizes] n=4097 max diff 1, 1 differ, 0 out of tolerance
+  [sizes] n=262151 max diff 1, 58 differ, 0 out of tolerance
+  [sizes] n=4194317 max diff 1, 894 differ, 0 out of tolerance
+  [sizes] n=1000 max diff 1, 1 differ, 0 out of tolerance
+  [sizes] n=4097 max diff 1, 3 differ, 0 out of tolerance
+  [sizes] n=262151 max diff 1, 66 differ, 0 out of tolerance
+  [sizes] n=4194317 max diff 1, 889 differ, 0 out of tolerance
+  [sizes] n=4097 max diff 1, 3 differ, 0 out of tolerance
+  [sizes] n=262151 max diff 1, 61 differ, 0 out of tolerance
+  [sizes] n=4194317 max diff 1, 908 differ, 0 out of tolerance
+TestBufferReuse
+  [reuse] n=100000 max diff 1, 21 differ, 0 out of tolerance
+  [reuse] n=500000 max diff 1, 120 differ, 0 out of tolerance
+  [reuse] n=500000 max diff 1, 120 differ, 0 out of tolerance
+  [reuse] n=600001 max diff 1, 147 differ, 0 out of tolerance
+TestAllRgbColors (all 2^24 RGB values)
+  [all-colors] n=16777216 max diff 1, 3693 differ, 0 out of tolerance
+213 check(s), 0 failure(s)
+make test exit status: 0
+
+== CLI end-to-end tests ==
+== Argument and directory validation ==
+  PASS: --help succeeds (exit 0)
+  PASS: --help prints usage
+  PASS: no arguments is an error (exit 1)
+  PASS: no arguments mentions the problem
+  PASS: unknown option is an error (exit 1)
+  PASS: unknown option is named
+  PASS: threads=0 is rejected (exit 1)
+  PASS: threads=abc is rejected (exit 1)
+  PASS: missing option value is rejected (exit 1)
+  PASS: nonexistent input dir (exit 1)
+  PASS: nonexistent input dir message
+  PASS: input path is a file (exit 1)
+  PASS: input-is-file message
+  PASS: empty input dir (exit 1)
+  PASS: empty input dir message
+  PASS: input and output dir must differ (exit 1)
+  PASS: same-dir message
+== Batch processing ==
+  PASS: batch with one corrupt file exits 2 (exit 2)
+  PASS: reports discovered
+  PASS: reports succeeded
+  PASS: reports failed
+  PASS: reports skipped non-TIFF
+  PASS: reports total pixels
+  PASS: names the corrupt file
+  PASS: reports verification
+  PASS: prints GPU name
+  PASS: prints GPU time
+  PASS: prints total time
+  PASS: 12 output files written
+  PASS: clean batch exits 0 (exit 0)
+  PASS: clean batch reports success
+  PASS: legacy positional form (exit 0)
+  PASS: --max-images limits the batch (exit 0)
+  PASS: --max-images count
+  PASS: --no-write succeeds (exit 0)
+  PASS: --no-write wrote nothing
+  PASS: invalid device index (exit 1)
+  PASS: invalid device message
+  PASS: output pixels match the formula (Pillow, +/-1)
+
+Summary: 39 passed, 0 failed, 0 skipped
+cli_tests exit status: 0
+
+== Running: build/convert_batch --input images --output output --threads 256 --verify ==
+Using GPU 0: Tesla T4 (compute capability 7.5)
+Found 141 TIFF image(s) in images
+[  1/141] OK   aerials_2.1.01.tiff  512x512  262,144 px  GPU 0.590 ms (kernel 0.045 ms)  verify: max diff 1
+[  2/141] OK   aerials_2.1.02.tiff  512x512  262,144 px  GPU 0.496 ms (kernel 0.011 ms)  verify: max diff 1
+[  3/141] OK   aerials_2.1.03.tiff  512x512  262,144 px  GPU 0.422 ms (kernel 0.013 ms)  verify: max diff 1
+[  4/141] OK   aerials_2.1.04.tiff  512x512  262,144 px  GPU 0.433 ms (kernel 0.007 ms)  verify: max diff 1
+[  5/141] OK   aerials_2.1.05.tiff  512x512  262,144 px  GPU 0.380 ms (kernel 0.007 ms)  verify: max diff 1
+[  6/141] OK   aerials_2.1.06.tiff  512x512  262,144 px  GPU 0.399 ms (kernel 0.012 ms)  verify: max diff 1
+[  7/141] OK   aerials_2.1.07.tiff  512x512  262,144 px  GPU 0.393 ms (kernel 0.014 ms)  verify: max diff 1
+[  8/141] OK   aerials_2.1.08.tiff  512x512  262,144 px  GPU 0.433 ms (kernel 0.016 ms)  verify: max diff 1
+[  9/141] OK   aerials_2.1.09.tiff  512x512  262,144 px  GPU 0.428 ms (kernel 0.012 ms)  verify: max diff 1
+[ 10/141] OK   aerials_2.1.10.tiff  512x512  262,144 px  GPU 0.409 ms (kernel 0.011 ms)  verify: max diff 1
+[ 11/141] OK   aerials_2.1.11.tiff  512x512  262,144 px  GPU 0.394 ms (kernel 0.010 ms)  verify: max diff 1
+[ 12/141] OK   aerials_2.1.12.tiff  512x512  262,144 px  GPU 0.373 ms (kernel 0.012 ms)  verify: max diff 1
+[ 13/141] OK   aerials_2.2.01.tiff  1024x1024  1,048,576 px  GPU 1.273 ms (kernel 0.023 ms)  verify: max diff 1
+[ 14/141] OK   aerials_2.2.02.tiff  1024x1024  1,048,576 px  GPU 1.231 ms (kernel 0.028 ms)  verify: max diff 1
+[ 15/141] OK   aerials_2.2.03.tiff  1024x1024  1,048,576 px  GPU 1.163 ms (kernel 0.027 ms)  verify: max diff 1
+[ 16/141] OK   aerials_2.2.04.tiff  1024x1024  1,048,576 px  GPU 1.194 ms (kernel 0.029 ms)  verify: max diff 1
+[ 17/141] OK   aerials_2.2.05.tiff  1024x1024  1,048,576 px  GPU 1.189 ms (kernel 0.027 ms)  verify: max diff 1
+[ 18/141] OK   aerials_2.2.06.tiff  1024x1024  1,048,576 px  GPU 1.164 ms (kernel 0.027 ms)  verify: max diff 1
+[ 19/141] OK   aerials_2.2.07.tiff  1024x1024  1,048,576 px  GPU 1.177 ms (kernel 0.025 ms)  verify: max diff 1
+[ 20/141] OK   aerials_2.2.08.tiff  1024x1024  1,048,576 px  GPU 1.156 ms (kernel 0.027 ms)  verify: max diff 1
+[ 21/141] OK   aerials_2.2.09.tiff  1024x1024  1,048,576 px  GPU 1.215 ms (kernel 0.026 ms)  verify: max diff 1
+[ 22/141] OK   aerials_2.2.10.tiff  1024x1024  1,048,576 px  GPU 1.217 ms (kernel 0.027 ms)  verify: max diff 1
+[ 23/141] OK   aerials_2.2.11.tiff  1024x1024  1,048,576 px  GPU 1.197 ms (kernel 0.027 ms)  verify: max diff 1
+[ 24/141] OK   aerials_2.2.12.tiff  1024x1024  1,048,576 px  GPU 1.157 ms (kernel 0.029 ms)  verify: max diff 1
+[ 25/141] OK   aerials_2.2.13.tiff  1024x1024  1,048,576 px  GPU 1.295 ms (kernel 0.025 ms)  verify: max diff 1
+[ 26/141] OK   aerials_2.2.14.tiff  1024x1024  1,048,576 px  GPU 1.263 ms (kernel 0.029 ms)  verify: max diff 1
+[ 27/141] OK   aerials_2.2.15.tiff  1024x1024  1,048,576 px  GPU 1.321 ms (kernel 0.029 ms)  verify: max diff 1
+[ 28/141] OK   aerials_2.2.16.tiff  1024x1024  1,048,576 px  GPU 1.218 ms (kernel 0.029 ms)  verify: max diff 1
+[ 29/141] OK   aerials_2.2.17.tiff  1024x1024  1,048,576 px  GPU 1.261 ms (kernel 0.029 ms)  verify: max diff 1
+[ 30/141] OK   aerials_2.2.18.tiff  1024x1024  1,048,576 px  GPU 1.181 ms (kernel 0.028 ms)  verify: max diff 1
+[ 31/141] OK   aerials_2.2.19.tiff  1024x1024  1,048,576 px  GPU 1.228 ms (kernel 0.029 ms)  verify: max diff 1
+[ 32/141] OK   aerials_2.2.20.tiff  1024x1024  1,048,576 px  GPU 1.209 ms (kernel 0.025 ms)  verify: max diff 1
+[ 33/141] OK   aerials_2.2.21.tiff  1024x1024  1,048,576 px  GPU 1.193 ms (kernel 0.028 ms)  verify: max diff 1
+[ 34/141] OK   aerials_2.2.22.tiff  1024x1024  1,048,576 px  GPU 1.163 ms (kernel 0.029 ms)  verify: max diff 1
+[ 35/141] OK   aerials_2.2.23.tiff  1024x1024  1,048,576 px  GPU 1.237 ms (kernel 0.028 ms)  verify: max diff 1
+[ 36/141] OK   aerials_2.2.24.tiff  1024x1024  1,048,576 px  GPU 1.288 ms (kernel 0.028 ms)  verify: max diff 1
+[ 37/141] OK   aerials_3.2.25.tiff  1024x1024  1,048,576 px  GPU 1.291 ms (kernel 0.028 ms)  verify: max diff 0
+[ 38/141] OK   aerials_wash-ir.tiff  2250x2250  5,062,500 px  GPU 5.604 ms (kernel 0.102 ms)  verify: max diff 1
+[ 39/141] OK   misc_4.1.01.tiff  256x256  65,536 px  GPU 0.220 ms (kernel 0.017 ms)  verify: max diff 1
+[ 40/141] OK   misc_4.1.02.tiff  256x256  65,536 px  GPU 0.178 ms (kernel 0.011 ms)  verify: max diff 1
+[ 41/141] OK   misc_4.1.03.tiff  256x256  65,536 px  GPU 0.137 ms (kernel 0.011 ms)  verify: max diff 1
+[ 42/141] OK   misc_4.1.04.tiff  256x256  65,536 px  GPU 0.199 ms (kernel 0.026 ms)  verify: max diff 1
+[ 43/141] OK   misc_4.1.05.tiff  256x256  65,536 px  GPU 0.155 ms (kernel 0.011 ms)  verify: max diff 1
+[ 44/141] OK   misc_4.1.06.tiff  256x256  65,536 px  GPU 0.166 ms (kernel 0.005 ms)  verify: max diff 1
+[ 45/141] OK   misc_4.1.07.tiff  256x256  65,536 px  GPU 0.163 ms (kernel 0.014 ms)  verify: max diff 1
+[ 46/141] OK   misc_4.1.08.tiff  256x256  65,536 px  GPU 0.135 ms (kernel 0.011 ms)  verify: max diff 1
+[ 47/141] OK   misc_4.2.01.tiff  512x512  262,144 px  GPU 0.470 ms (kernel 0.009 ms)  verify: max diff 1
+[ 48/141] OK   misc_4.2.03.tiff  512x512  262,144 px  GPU 0.420 ms (kernel 0.007 ms)  verify: max diff 1
+[ 49/141] OK   misc_4.2.05.tiff  512x512  262,144 px  GPU 0.412 ms (kernel 0.014 ms)  verify: max diff 1
+[ 50/141] OK   misc_4.2.06.tiff  512x512  262,144 px  GPU 0.401 ms (kernel 0.008 ms)  verify: max diff 1
+[ 51/141] OK   misc_4.2.07.tiff  512x512  262,144 px  GPU 0.383 ms (kernel 0.012 ms)  verify: max diff 1
+[ 52/141] OK   misc_5.1.09.tiff  256x256  65,536 px  GPU 0.130 ms (kernel 0.007 ms)  verify: max diff 0
+[ 53/141] OK   misc_5.1.10.tiff  256x256  65,536 px  GPU 0.124 ms (kernel 0.006 ms)  verify: max diff 0
+[ 54/141] OK   misc_5.1.11.tiff  256x256  65,536 px  GPU 0.133 ms (kernel 0.009 ms)  verify: max diff 0
+[ 55/141] OK   misc_5.1.12.tiff  256x256  65,536 px  GPU 0.143 ms (kernel 0.011 ms)  verify: max diff 0
+[ 56/141] OK   misc_5.1.13.tiff  256x256  65,536 px  GPU 0.142 ms (kernel 0.011 ms)  verify: max diff 0
+[ 57/141] OK   misc_5.1.14.tiff  256x256  65,536 px  GPU 0.139 ms (kernel 0.010 ms)  verify: max diff 0
+[ 58/141] OK   misc_5.2.08.tiff  512x512  262,144 px  GPU 0.427 ms (kernel 0.011 ms)  verify: max diff 0
+[ 59/141] OK   misc_5.2.09.tiff  512x512  262,144 px  GPU 0.422 ms (kernel 0.014 ms)  verify: max diff 0
+[ 60/141] OK   misc_5.2.10.tiff  512x512  262,144 px  GPU 0.412 ms (kernel 0.011 ms)  verify: max diff 0
+[ 61/141] OK   misc_5.3.01.tiff  1024x1024  1,048,576 px  GPU 1.375 ms (kernel 0.026 ms)  verify: max diff 0
+[ 62/141] OK   misc_5.3.02.tiff  1024x1024  1,048,576 px  GPU 1.286 ms (kernel 0.025 ms)  verify: max diff 0
+[ 63/141] OK   misc_7.1.01.tiff  512x512  262,144 px  GPU 0.442 ms (kernel 0.016 ms)  verify: max diff 0
+[ 64/141] OK   misc_7.1.02.tiff  512x512  262,144 px  GPU 0.403 ms (kernel 0.010 ms)  verify: max diff 0
+[ 65/141] OK   misc_7.1.03.tiff  512x512  262,144 px  GPU 0.416 ms (kernel 0.012 ms)  verify: max diff 0
+[ 66/141] OK   misc_7.1.04.tiff  512x512  262,144 px  GPU 1.936 ms (kernel 0.009 ms)  verify: max diff 0
+[ 67/141] OK   misc_7.1.05.tiff  512x512  262,144 px  GPU 0.435 ms (kernel 0.011 ms)  verify: max diff 0
+[ 68/141] OK   misc_7.1.06.tiff  512x512  262,144 px  GPU 0.416 ms (kernel 0.011 ms)  verify: max diff 0
+[ 69/141] OK   misc_7.1.07.tiff  512x512  262,144 px  GPU 0.406 ms (kernel 0.012 ms)  verify: max diff 0
+[ 70/141] OK   misc_7.1.08.tiff  512x512  262,144 px  GPU 1.073 ms (kernel 0.011 ms)  verify: max diff 0
+[ 71/141] OK   misc_7.1.09.tiff  512x512  262,144 px  GPU 0.391 ms (kernel 0.009 ms)  verify: max diff 0
+[ 72/141] OK   misc_7.1.10.tiff  512x512  262,144 px  GPU 0.389 ms (kernel 0.010 ms)  verify: max diff 0
+[ 73/141] OK   misc_7.2.01.tiff  1024x1024  1,048,576 px  GPU 1.331 ms (kernel 0.027 ms)  verify: max diff 0
+[ 74/141] OK   misc_boat.512.tiff  512x512  262,144 px  GPU 0.377 ms (kernel 0.016 ms)  verify: max diff 0
+[ 75/141] OK   misc_gray21.512.tiff  512x512  262,144 px  GPU 0.384 ms (kernel 0.014 ms)  verify: max diff 0
+[ 76/141] OK   misc_house.tiff  512x512  262,144 px  GPU 0.422 ms (kernel 0.011 ms)  verify: max diff 1
+[ 77/141] OK   misc_ruler.512.tiff  512x512  262,144 px  GPU 0.566 ms (kernel 0.014 ms)  verify: max diff 0
+[ 78/141] OK   textures_1.1.01.tiff  512x512  262,144 px  GPU 0.409 ms (kernel 0.011 ms)  verify: max diff 0
+[ 79/141] OK   textures_1.1.02.tiff  512x512  262,144 px  GPU 0.446 ms (kernel 0.007 ms)  verify: max diff 0
+[ 80/141] OK   textures_1.1.03.tiff  512x512  262,144 px  GPU 0.437 ms (kernel 0.009 ms)  verify: max diff 0
+[ 81/141] OK   textures_1.1.04.tiff  512x512  262,144 px  GPU 0.421 ms (kernel 0.012 ms)  verify: max diff 0
+[ 82/141] OK   textures_1.1.05.tiff  512x512  262,144 px  GPU 0.471 ms (kernel 0.011 ms)  verify: max diff 0
+[ 83/141] OK   textures_1.1.06.tiff  512x512  262,144 px  GPU 0.410 ms (kernel 0.012 ms)  verify: max diff 0
+[ 84/141] OK   textures_1.1.07.tiff  512x512  262,144 px  GPU 0.375 ms (kernel 0.014 ms)  verify: max diff 0
+[ 85/141] OK   textures_1.1.08.tiff  512x512  262,144 px  GPU 0.387 ms (kernel 0.010 ms)  verify: max diff 0
+[ 86/141] OK   textures_1.1.09.tiff  512x512  262,144 px  GPU 0.376 ms (kernel 0.014 ms)  verify: max diff 0
+[ 87/141] OK   textures_1.1.10.tiff  512x512  262,144 px  GPU 0.369 ms (kernel 0.009 ms)  verify: max diff 0
+[ 88/141] OK   textures_1.1.11.tiff  512x512  262,144 px  GPU 0.379 ms (kernel 0.007 ms)  verify: max diff 0
+[ 89/141] OK   textures_1.1.12.tiff  512x512  262,144 px  GPU 0.401 ms (kernel 0.008 ms)  verify: max diff 0
+[ 90/141] OK   textures_1.1.13.tiff  512x512  262,144 px  GPU 0.384 ms (kernel 0.013 ms)  verify: max diff 0
+[ 91/141] OK   textures_1.2.01.tiff  512x512  262,144 px  GPU 1.327 ms (kernel 0.007 ms)  verify: max diff 0
+[ 92/141] OK   textures_1.2.02.tiff  512x512  262,144 px  GPU 0.373 ms (kernel 0.008 ms)  verify: max diff 0
+[ 93/141] OK   textures_1.2.03.tiff  512x512  262,144 px  GPU 0.397 ms (kernel 0.012 ms)  verify: max diff 0
+[ 94/141] OK   textures_1.2.04.tiff  512x512  262,144 px  GPU 0.415 ms (kernel 0.008 ms)  verify: max diff 0
+[ 95/141] OK   textures_1.2.05.tiff  512x512  262,144 px  GPU 0.423 ms (kernel 0.011 ms)  verify: max diff 0
+[ 96/141] OK   textures_1.2.06.tiff  512x512  262,144 px  GPU 0.395 ms (kernel 0.010 ms)  verify: max diff 0
+[ 97/141] OK   textures_1.2.07.tiff  512x512  262,144 px  GPU 0.401 ms (kernel 0.010 ms)  verify: max diff 0
+[ 98/141] OK   textures_1.2.08.tiff  512x512  262,144 px  GPU 0.402 ms (kernel 0.011 ms)  verify: max diff 0
+[ 99/141] OK   textures_1.2.09.tiff  512x512  262,144 px  GPU 0.432 ms (kernel 0.015 ms)  verify: max diff 0
+[100/141] OK   textures_1.2.10.tiff  512x512  262,144 px  GPU 0.391 ms (kernel 0.009 ms)  verify: max diff 0
+[101/141] OK   textures_1.2.11.tiff  512x512  262,144 px  GPU 0.415 ms (kernel 0.013 ms)  verify: max diff 0
+[102/141] OK   textures_1.2.12.tiff  512x512  262,144 px  GPU 0.376 ms (kernel 0.008 ms)  verify: max diff 0
+[103/141] OK   textures_1.2.13.tiff  512x512  262,144 px  GPU 0.425 ms (kernel 0.010 ms)  verify: max diff 0
+[104/141] OK   textures_1.3.01.tiff  1024x1024  1,048,576 px  GPU 1.459 ms (kernel 0.027 ms)  verify: max diff 0
+[105/141] OK   textures_1.3.02.tiff  1024x1024  1,048,576 px  GPU 1.244 ms (kernel 0.030 ms)  verify: max diff 0
+[106/141] OK   textures_1.3.03.tiff  1024x1024  1,048,576 px  GPU 1.178 ms (kernel 0.031 ms)  verify: max diff 0
+[107/141] OK   textures_1.3.04.tiff  1024x1024  1,048,576 px  GPU 1.227 ms (kernel 0.031 ms)  verify: max diff 0
+[108/141] OK   textures_1.3.05.tiff  1024x1024  1,048,576 px  GPU 1.296 ms (kernel 0.027 ms)  verify: max diff 0
+[109/141] OK   textures_1.3.06.tiff  1024x1024  1,048,576 px  GPU 1.243 ms (kernel 0.027 ms)  verify: max diff 0
+[110/141] OK   textures_1.3.07.tiff  1024x1024  1,048,576 px  GPU 1.464 ms (kernel 0.031 ms)  verify: max diff 0
+[111/141] OK   textures_1.3.08.tiff  1024x1024  1,048,576 px  GPU 1.136 ms (kernel 0.025 ms)  verify: max diff 0
+[112/141] OK   textures_1.3.09.tiff  1024x1024  1,048,576 px  GPU 1.145 ms (kernel 0.025 ms)  verify: max diff 0
+[113/141] OK   textures_1.3.10.tiff  1024x1024  1,048,576 px  GPU 1.175 ms (kernel 0.025 ms)  verify: max diff 0
+[114/141] OK   textures_1.3.11.tiff  1024x1024  1,048,576 px  GPU 1.196 ms (kernel 0.025 ms)  verify: max diff 0
+[115/141] OK   textures_1.3.12.tiff  1024x1024  1,048,576 px  GPU 1.201 ms (kernel 0.027 ms)  verify: max diff 0
+[116/141] OK   textures_1.3.13.tiff  1024x1024  1,048,576 px  GPU 1.255 ms (kernel 0.024 ms)  verify: max diff 0
+[117/141] OK   textures_1.4.01.tiff  1024x1024  1,048,576 px  GPU 1.339 ms (kernel 0.029 ms)  verify: max diff 0
+[118/141] OK   textures_1.4.02.tiff  1024x1024  1,048,576 px  GPU 1.236 ms (kernel 0.025 ms)  verify: max diff 0
+[119/141] OK   textures_1.4.03.tiff  1024x1024  1,048,576 px  GPU 1.198 ms (kernel 0.029 ms)  verify: max diff 0
+[120/141] OK   textures_1.4.04.tiff  1024x1024  1,048,576 px  GPU 1.182 ms (kernel 0.030 ms)  verify: max diff 0
+[121/141] OK   textures_1.4.05.tiff  1024x1024  1,048,576 px  GPU 1.947 ms (kernel 0.024 ms)  verify: max diff 0
+[122/141] OK   textures_1.4.06.tiff  1024x1024  1,048,576 px  GPU 1.154 ms (kernel 0.029 ms)  verify: max diff 0
+[123/141] OK   textures_1.4.07.tiff  1024x1024  1,048,576 px  GPU 1.167 ms (kernel 0.024 ms)  verify: max diff 0
+[124/141] OK   textures_1.4.08.tiff  1024x1024  1,048,576 px  GPU 1.182 ms (kernel 0.032 ms)  verify: max diff 0
+[125/141] OK   textures_1.4.09.tiff  1024x1024  1,048,576 px  GPU 1.163 ms (kernel 0.030 ms)  verify: max diff 0
+[126/141] OK   textures_1.4.10.tiff  1024x1024  1,048,576 px  GPU 1.154 ms (kernel 0.030 ms)  verify: max diff 0
+[127/141] OK   textures_1.4.11.tiff  1024x1024  1,048,576 px  GPU 1.165 ms (kernel 0.030 ms)  verify: max diff 0
+[128/141] OK   textures_1.4.12.tiff  1024x1024  1,048,576 px  GPU 1.208 ms (kernel 0.028 ms)  verify: max diff 0
+[129/141] OK   textures_1.5.01.tiff  512x512  262,144 px  GPU 0.389 ms (kernel 0.010 ms)  verify: max diff 0
+[130/141] OK   textures_1.5.02.tiff  512x512  262,144 px  GPU 0.371 ms (kernel 0.008 ms)  verify: max diff 0
+[131/141] OK   textures_1.5.03.tiff  512x512  262,144 px  GPU 0.381 ms (kernel 0.015 ms)  verify: max diff 0
+[132/141] OK   textures_1.5.04.tiff  512x512  262,144 px  GPU 0.387 ms (kernel 0.013 ms)  verify: max diff 0
+[133/141] OK   textures_1.5.05.tiff  512x512  262,144 px  GPU 0.377 ms (kernel 0.014 ms)  verify: max diff 0
+[134/141] OK   textures_1.5.06.tiff  512x512  262,144 px  GPU 0.392 ms (kernel 0.013 ms)  verify: max diff 0
+[135/141] OK   textures_1.5.07.tiff  512x512  262,144 px  GPU 0.409 ms (kernel 0.016 ms)  verify: max diff 0
+[136/141] OK   textures_texmos1.p512.tiff  512x512  262,144 px  GPU 0.380 ms (kernel 0.013 ms)  verify: max diff 0
+[137/141] OK   textures_texmos2.p512.tiff  512x512  262,144 px  GPU 0.462 ms (kernel 0.015 ms)  verify: max diff 0
+[138/141] OK   textures_texmos2.s512.tiff  512x512  262,144 px  GPU 0.393 ms (kernel 0.019 ms)  verify: max diff 0
+[139/141] OK   textures_texmos3.p512.tiff  512x512  262,144 px  GPU 0.383 ms (kernel 0.013 ms)  verify: max diff 0
+[140/141] OK   textures_texmos3.s512.tiff  512x512  262,144 px  GPU 0.384 ms (kernel 0.020 ms)  verify: max diff 0
+[141/141] OK   textures_texmos3b.p512.tiff  512x512  262,144 px  GPU 0.388 ms (kernel 0.019 ms)  verify: max diff 0
+
 ================ Batch Grayscale Summary ================
-GPU name:                      <measured>
-Images discovered:             <measured>
-Images successfully processed: <measured>
-Images failed:                 <measured>
-Total pixels processed:        <measured>
-GPU processing time:           <measured>
-Total execution time:          <measured>
-...
-RESULT: SUCCESS | COMPLETED WITH FAILURES
-Program exit status: <0|2>
+GPU name:                      Tesla T4
+Compute capability:            7.5 (40 SMs, 14912 MiB)
+CUDA runtime / driver:         13.0 / 13.0
+Threads per block:             256
+Input directory:               images
+Output directory:              output
+Non-TIFF files skipped:        1
+Images discovered:             141
+Images successfully processed: 141
+Images failed:                 0
+Total pixels processed:        80,691,044
+Image size range (WxH):        256x256 to 2250x2250
+RGBA data sent to GPU:         307.81 MiB
+GPU processing time:           106.642 ms  (host-to-device + kernel + device-to-host)
+    host-to-device copy:       83.565 ms
+    grayscale kernel:          2.598 ms
+    device-to-host copy:       20.479 ms
+Host TIFF read time:           148.271 ms
+Host TIFF write time:          90.068 ms
+CUDA initialization time:      156.265 ms
+CPU verification time:         790.390 ms (not part of GPU time)
+Total execution time:          1303.183 ms  (wall clock, includes file I/O)
+Kernel throughput:             31.056 Gpixel/s (kernel only)
+End-to-end throughput:         108.20 images/s, 61.92 Mpixel/s
+Verification vs CPU reference: 141 image(s) within +/-1 gray level, 0 outside; max difference 1, differing pixels 5,215
+=========================================================
+RESULT: SUCCESS
+
+Program exit status: 0
+Output files in output: 141

@@ -5,12 +5,11 @@ Batch conversion of RGB TIFF images to 8-bit grayscale on the GPU with CUDA.
 Course project for *CUDA at Scale for the Enterprise*. A longer write-up is in
 [PROJECT_DESCRIPTION.md](PROJECT_DESCRIPTION.md).
 
-> **Status of the proof of execution.** The code, build files, tests and run
-> script are complete, but they were written on a machine **without an NVIDIA
-> GPU**, so the GPU build, the GPU tests and the performance numbers have to be
-> produced in the CUDA lab. [`execution_log.txt`](execution_log.txt) is a
-> template until `./run.sh` overwrites it with a real log. The
-> [Results](#results) section below is filled in only from that real log.
+> **Status.** The code was built and run on an NVIDIA Tesla T4 (Google Colab,
+> CUDA 13.0): all tests pass and all 141 demo images were converted. The raw
+> logs are [`execution_log.txt`](execution_log.txt) and
+> [`execution_log_no_verify.txt`](execution_log_no_verify.txt); see
+> [Results](#results). This was **not** run on the Coursera lab environment.
 
 ## Overview
 
@@ -131,7 +130,9 @@ larger image arrives, instead of allocating and freeing per image.
 ├── screenshots/                Proof-of-execution screenshots (see its README)
 ├── Makefile
 ├── run.sh                      Build + run + write execution_log.txt
-├── execution_log.txt           Template until run.sh is executed on a GPU
+├── execution_log.txt           Log of the T4 run with tests and --verify
+├── execution_log_no_verify.txt Log of the T4 run without verification
+├── results/                    Block-size sweep output
 ├── PROJECT_DESCRIPTION.md
 └── CPPLINT.cfg
 ```
@@ -286,25 +287,56 @@ add up.
 
 ## Results
 
-*Not yet measured.* Run `bash run.sh --with-tests` in the CUDA lab, commit the
-resulting `execution_log.txt`, and copy the figures below from it.
+Measured on 2026-12-03 on a **Google Colab** runtime: Tesla T4 (compute
+capability 7.5, 40 SMs, 15 GB), driver 580.82.07, CUDA 13.0, input = the 141
+demo images (80,691,044 pixels, 307.81 MiB as RGBA). Raw data:
+`execution_log.txt` (tests + `--verify`), `execution_log_no_verify.txt`,
+`results/benchmark_threads_colab_T4.txt`. Each configuration was run once (the
+sweep three times); Colab is a shared VM, so treat differences of a few
+percent, and larger swings in file I/O, as noise.
 
-| Quantity | Value |
-|----------|-------|
-| GPU | _fill from log_ |
-| Images processed / failed | _fill from log_ |
-| Total pixels processed | _fill from log_ |
-| GPU processing time (H2D + kernel + D2H) | _fill from log_ |
-| of which kernel | _fill from log_ |
-| Total execution time | _fill from log_ |
-| Verification max difference | _fill from log_ |
+| Quantity | With `--verify` | Without `--verify` |
+|----------|----------------:|-------------------:|
+| Images discovered / processed / failed | 141 / 141 / 0 | 141 / 141 / 0 |
+| Total pixels processed | 80,691,044 | 80,691,044 |
+| GPU processing time (H2D + kernel + D2H) | 106.642 ms | 106.437 ms |
+| - host-to-device copy | 83.565 ms | 78.632 ms |
+| - grayscale kernel | 2.598 ms | 3.312 ms |
+| - device-to-host copy | 20.479 ms | 24.492 ms |
+| Host TIFF read / write | 148.3 / 90.1 ms | 182.1 / 183.3 ms |
+| CUDA initialization | 156.3 ms | 257.8 ms |
+| CPU verification | 790.4 ms | not run |
+| **Total execution time** | **1303.2 ms** | **744.2 ms** |
+| Kernel throughput | 31.1 Gpixel/s | 24.4 Gpixel/s |
+| End-to-end throughput | 108 images/s | 189 images/s |
 
-Facts measured while developing (on the author's CPU, not on a GPU): the
-single-precision formula used by the kernel and the double-precision CPU
-reference differ by at most 1 gray level, and they differ for 3,353 of the
-16,777,216 possible RGB values (about 0.02 %). GPU results may differ
-slightly from the host's because the GPU may fuse multiply-adds; that is why
-verification tolerates +/-1 and reports the real maximum difference.
+Tests on the same machine: host tests 92 checks, GPU tests 213 checks, CLI
+tests 39 passed; 0 failures, 0 skipped.
+
+Verification: all 141 images are within +/-1 gray level of the CPU reference;
+the maximum difference is 1 and 5,215 of 80,691,044 pixels (0.0065 %) differ.
+The same effect appears in the all-2^24-colors GPU test (3,693 differing
+values; the host's float formula differs in 3,712). The cause is rounding at
+exact .5 boundaries between single- and double-precision arithmetic.
+
+What the numbers show (single runs, so approximate):
+
+- **Transfers, not arithmetic, dominate the GPU time.** About 97 % of the GPU
+  processing time is the two copies; the kernel is about 2.4-3.1 %.
+- **The GPU is a small part of the wall-clock time.** Without verification,
+  GPU work is about 14 % of the 744 ms, TIFF read and write about 49 %, and
+  CUDA initialization about 35 %.
+- **Block size:** with 32 threads per block the kernel was clearly slower
+  (5.1-7.7 ms for the whole dataset); 64, 128, 256 and 512 were
+  indistinguishable (about 2.6-3.0 ms); 1024 was slightly slower (3.1-3.3 ms).
+  The default of 256 is in the best group, but the sweep does not show it to be
+  uniquely best.
+- **Kernel throughput** of 24-31 Gpixel/s corresponds, at 5 bytes moved per
+  pixel (4 read, 1 written), to roughly 120-155 GB/s of memory traffic. That
+  is a back-of-the-envelope estimate, and the per-image kernels (10-40 us) are
+  short enough that timer resolution matters.
+- No speed-up over a CPU is claimed: the CPU time above is a double-precision
+  verification pass, not an optimized baseline.
 
 ## Correctness testing
 
@@ -353,8 +385,8 @@ What is covered:
 - Input names that differ only by extension (`a.tif`, `a.tiff`) would map to
   the same output name; the second one is reported as a failure.
 - The directory scan is not recursive.
-- The CUDA path has not yet been executed by the author; see the status note
-  at the top.
+- Results were measured on a single GPU model (Tesla T4, Google Colab) and on
+  single runs; they are not a rigorous benchmark.
 
 ## Attribution and contributions
 

@@ -1,0 +1,25 @@
+# Output of: bash scripts/benchmark_threads.sh images 3
+# (141 images, --no-write --quiet, no CPU verification)
+# Machine: Google Colab, Tesla T4 (cc 7.5), driver 580.82.07, CUDA 13.0, 2026-12-03
+# NOTE: transcribed by hand from the notebook cell output (the live output
+# was not redirected to a file); checked against
+# screenshots/05_block_size_benchmark.png. Single runs on a shared VM: noise.
+threads  run         kernel_ms     gpu_total_ms    total_wall_ms Gpixel/s(kernel)
+32       1               7.731          129.408          553.153           10.438
+32       2               5.662          112.815          422.385           14.253
+32       3               5.062          112.316          417.785           15.942
+64       1               2.957          115.619          408.474           27.291
+64       2               2.741          113.774          414.540           29.435
+64       3               2.769          110.445          385.432           29.139
+128      1               2.713          113.061          411.800           29.747
+128      2               2.644          110.712          391.613           30.514
+128      3               2.981          113.514          420.951           27.070
+256      1               2.873          108.069          404.405           28.084
+256      2               2.742          109.385          412.559           29.423
+256      3               2.643          108.568          389.560           30.532
+512      1               2.760          110.034          395.435           29.241
+512      2               2.778          108.683          387.862           29.046
+512      3               2.937          111.353          406.943           27.477
+1024     1               3.115          113.449          414.837           25.902
+1024     2               3.260          112.419          410.290           24.750
+1024     3               3.305          110.115          401.228           24.412

@@ -3,9 +3,8 @@
 Course: *CUDA at Scale for the Enterprise*.
 Repository: <https://github.com/Anshu17anand/cuda-batch-grayscale>
 
-> Sections marked **TO COMPLETE IN THE LAB** need real measurements or
-> personal observations from the CUDA lab and are deliberately left empty
-> rather than filled with invented values.
+> The measurements below come from a run on a Tesla T4 on Google Colab
+> (CUDA 13.0), not from the Coursera lab environment.
 
 ## Purpose
 
@@ -95,29 +94,43 @@ verification and are not stored in the repository; the SIPI terms
   gray level, for 3,353 of 16,777,216 colors. Verification therefore allows
   +/-1 and reports the observed maximum.
 
-Results of the GPU tests: **TO COMPLETE IN THE LAB** (copy the pass counts
-from `execution_log.txt`).
+Results on the T4: host tests 92 checks, GPU tests 213 checks (including all
+2^24 colors) and CLI tests 39 passed, with 0 failures.
 
 ## Results and performance measurements
 
-**TO COMPLETE IN THE LAB.** Run `bash run.sh --with-tests`, then
-`bash scripts/benchmark_threads.sh images 3`, and fill in:
+Run on 2026-12-03 on Google Colab with a Tesla T4 (compute capability 7.5,
+40 SMs), driver 580.82.07, CUDA 13.0. One execution processed all 141 images
+(80,691,044 pixels, 307.81 MiB of RGBA data); none failed. Raw logs are in the
+repository (`execution_log.txt`, `execution_log_no_verify.txt`,
+`results/benchmark_threads_colab_T4.txt`).
 
-| Quantity | Measured value |
-|----------|----------------|
-| GPU model, driver, CUDA version | |
-| Images discovered / succeeded / failed | |
-| Total pixels processed | |
-| GPU processing time (H2D + kernel + D2H) | |
-| Kernel time alone / kernel throughput (Gpixel/s) | |
-| Host TIFF read / write time | |
-| Total execution time (with `--verify`) | |
-| Total execution time (without `--verify`) | |
-| Best threads-per-block from the sweep | |
-| Verification: images within tolerance / max difference | |
+| Quantity | With `--verify` | Without `--verify` |
+|----------|----------------:|-------------------:|
+| Images discovered / succeeded / failed | 141 / 141 / 0 | 141 / 141 / 0 |
+| GPU processing time (H2D + kernel + D2H) | 106.6 ms | 106.4 ms |
+| Kernel time alone | 2.6 ms | 3.3 ms |
+| Host TIFF read / write | 148 / 90 ms | 182 / 183 ms |
+| Total execution time | 1303 ms | 744 ms |
+| Kernel throughput | 31.1 Gpixel/s | 24.4 Gpixel/s |
+| Verification | all within +/-1, max difference 1 | not run |
 
-Report only these measured numbers; do not state a speed-up unless a baseline
-was measured in the same run.
+Interpretation (single runs on a shared VM, so approximate):
+
+- The kernel itself is only 2-3 ms for 80.7 million pixels. About 97 % of the
+  GPU processing time is the host-to-device and device-to-host copies, so the
+  operation is limited by data movement, as expected for so little arithmetic
+  per pixel.
+- The GPU is a small part of the total. Without verification the 744 ms
+  splits roughly into 14 % GPU work, 49 % TIFF decoding and encoding on the
+  CPU, and 35 % one-time CUDA initialization. The run is I/O-bound.
+- Threads per block: 32 was clearly slower; 64 to 512 were indistinguishable;
+  1024 was slightly slower. The default (256) is in the best group.
+- The GPU output matches the double-precision CPU reference within one gray
+  level for every pixel; 5,215 pixels (0.0065 %) differ by exactly one level,
+  due to single- versus double-precision rounding at exact .5 boundaries.
+- No speed-up over a CPU is claimed; the CPU pass is a verification step, not an
+  optimized baseline.
 
 ## Challenges addressed (found by inspecting the starting code)
 
@@ -135,14 +148,49 @@ implementation, not experiences from running it:
   standard 0.299 / 0.587 / 0.114 with rounding.
 - There was no way to tell how many images succeeded or how much work was done.
 
-## Challenges encountered in the lab and lessons learned
+## Challenges encountered while running it, and lessons learned
 
-**TO COMPLETE BY THE AUTHOR** from real experience with the lab run (build
-issues, driver/toolkit versions, anything surprising in the measurements). No
-entries have been invented here.
+Challenges (each of these actually happened while producing the results):
 
-Points the code and measurements are set up to let you comment on: how much of
-the total time is host I/O versus GPU work; how block size affects kernel time;
-and what the difference between GPU processing time and total execution time
-says about where to optimize next (for example overlapping transfers and file
-I/O with CUDA streams and pinned memory, which is not implemented).
+- **No local GPU and no lab terminal.** The code was developed on a Windows
+  PC without an NVIDIA GPU or `nvcc`, and I could not find a lab terminal in
+  the Coursera course, so none of the CUDA code could be built or run until I
+  moved to Google Colab (Tesla T4). Everything before that, including the
+  GPU tests, was written but unexecuted.
+- **Wrong runtime and toolchain setup on Colab.** My first notebook ran on a
+  CPU runtime, so `nvidia-smi` and `nvcc` were both "command not found".
+  After switching the runtime type to a T4 GPU, `nvidia-smi` worked and
+  `nvcc` (CUDA 13.0) was found in `/usr/local/cuda/bin`.
+- **Running lab commands on the wrong machine.** I first ran the proof-packaging
+  commands in Windows PowerShell, where `images/`, `output/` and `/dev/null`
+  do not exist, and nearly packaged a template log as "proof". The lesson was
+  that proof must be generated on the GPU machine from a real run.
+- **A bug in my run script's log.** The first real log reported
+  `TIFF files: 0` in its dataset header, because the script counted the files
+  before the dataset had been downloaded. I fixed `run.sh` to count after the
+  download and re-ran, so the submitted log is consistent.
+- **Reading the results correctly.** The kernel finished the whole dataset in
+  about 3 ms, which made the end-to-end time look disappointing until the
+  breakdown showed where the time went (below).
+
+Lessons learned:
+
+- For an operation this simple, the GPU kernel is not the bottleneck. About
+  97 % of the GPU time is host-device copying, and without verification only
+  about 14 % of the wall-clock time is GPU work; TIFF decoding and encoding
+  (49 %) and CUDA initialization (35 %) dominate. Making the kernel faster
+  would not help; overlapping copies and file I/O with CUDA streams, pinned
+  memory and reading the next image while the GPU works would.
+- Measure before tuning: threads per block mattered only at the extremes
+  (32 was clearly slower; 64 to 512 were indistinguishable), and per-image
+  kernel times of 10-40 microseconds are close to the timer's resolution.
+- Single-precision GPU arithmetic and a double-precision reference disagree
+  by at most one gray level, and only for 0.0065 % of pixels; a correctness
+  check needs an explicit tolerance and should report the real maximum
+  difference instead of hiding it.
+- Error checking, verification and tests were worth the effort: with every
+  CUDA call checked and the kernel compared against a reference for all 2^24
+  colors, the first execution on a GPU passed all 92 + 213 + 39 checks.
+- Reproducibility needs scripts for the dataset, build and logging
+  (`download_dataset.sh`, `Makefile`, `run.sh`), so that anyone can rerun the
+  experiment and regenerate the same kind of evidence.
